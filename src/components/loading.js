@@ -37,12 +37,18 @@ export class ArclightLoading extends LitElement {
       }
 
       @keyframes fade-in {
-        from { opacity: 0; }
-        to { opacity: 1; }
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        :host { animation: none; }
+        :host {
+          animation: none;
+        }
       }
 
       .container {
@@ -90,4 +96,5 @@ export class ArclightLoading extends LitElement {
   }
 }
 
-if (!customElements.get('arclight-loading')) customElements.define('arclight-loading', ArclightLoading);
+if (!customElements.get('arclight-loading'))
+  customElements.define('arclight-loading', ArclightLoading);

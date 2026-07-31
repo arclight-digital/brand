@@ -22,7 +22,8 @@ export class ArclightPoweredBy extends LitElement {
         display: inline-block;
       }
 
-      .badge, a.badge {
+      .badge,
+      a.badge {
         display: inline-flex;
         align-items: center;
         white-space: nowrap;
@@ -36,8 +37,7 @@ export class ArclightPoweredBy extends LitElement {
 
       a.badge:hover {
         transform: translateY(-1px);
-        filter:
-          drop-shadow(0 0 6px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.25))
+        filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.25))
           drop-shadow(0 0 16px rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.1));
       }
 
@@ -71,9 +71,14 @@ export class ArclightPoweredBy extends LitElement {
     `;
 
     return this.href
-      ? html`<a class="badge" href="${this.href}" style="gap: ${s.gap}; font-size: ${s.fontSize};">${content}</a>`
-      : html`<span class="badge" style="gap: ${s.gap}; font-size: ${s.fontSize};">${content}</span>`;
+      ? html`<a class="badge" href="${this.href}" style="gap: ${s.gap}; font-size: ${s.fontSize};"
+          >${content}</a
+        >`
+      : html`<span class="badge" style="gap: ${s.gap}; font-size: ${s.fontSize};"
+          >${content}</span
+        >`;
   }
 }
 
-if (!customElements.get('arclight-powered-by')) customElements.define('arclight-powered-by', ArclightPoweredBy);
+if (!customElements.get('arclight-powered-by'))
+  customElements.define('arclight-powered-by', ArclightPoweredBy);

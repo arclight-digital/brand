@@ -28,13 +28,27 @@ export class ArclightLogo extends LitElement {
       }
 
       @keyframes pulse-expand {
-        0%, 100% { transform: scale(1); opacity: 0.7; }
-        50% { transform: scale(1.15); opacity: 1; }
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.15);
+          opacity: 1;
+        }
       }
 
       @keyframes pulse-contract {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(0.92); opacity: 0.5; }
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.92);
+          opacity: 0.5;
+        }
       }
 
       .pulse-out {
@@ -51,9 +65,11 @@ export class ArclightLogo extends LitElement {
 
       @media (prefers-reduced-motion: reduce) {
         .pulse-out,
-        .pulse-in { animation: none; }
+        .pulse-in {
+          animation: none;
+        }
       }
-`,
+    `,
   ];
 
   constructor() {
@@ -84,9 +100,18 @@ export class ArclightLogo extends LitElement {
         // 1: 7% opacity ring — expands out
         // 2: large gradient — contracts in (counter-motion)
         // 3: medium gradient — expands out
-        if (children[1]) { children[1].classList.add('pulse-out'); children[1].style.animationDelay = '0s'; }
-        if (children[2]) { children[2].classList.add('pulse-in'); children[2].style.animationDelay = '-1s'; }
-        if (children[3]) { children[3].classList.add('pulse-out'); children[3].style.animationDelay = '-2s'; }
+        if (children[1]) {
+          children[1].classList.add('pulse-out');
+          children[1].style.animationDelay = '0s';
+        }
+        if (children[2]) {
+          children[2].classList.add('pulse-in');
+          children[2].style.animationDelay = '-1s';
+        }
+        if (children[3]) {
+          children[3].classList.add('pulse-out');
+          children[3].style.animationDelay = '-2s';
+        }
       }
     }
   }

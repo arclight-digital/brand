@@ -16,7 +16,8 @@ export class ArclightBy extends LitElement {
         display: inline-block;
       }
 
-      .badge, a.badge {
+      .badge,
+      a.badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -32,8 +33,7 @@ export class ArclightBy extends LitElement {
 
       a.badge:hover {
         transform: translateY(-1px);
-        filter:
-          drop-shadow(0 0 6px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.25))
+        filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.25))
           drop-shadow(0 0 16px rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.1));
       }
 

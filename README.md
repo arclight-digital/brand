@@ -9,13 +9,12 @@ Arclight brand components — self-contained Lit web components for logo, wordma
 Standalone logo mark.
 
 ```html
-<arclight-logo size="sm"></arclight-logo>
-<arclight-logo size="lg"></arclight-logo>
+<arclight-logo size="sm"></arclight-logo> <arclight-logo size="lg"></arclight-logo>
 ```
 
-| Prop | Values | Default | Description |
-|------|--------|---------|-------------|
-| `size` | `sm`, `lg` | `sm` | 32px or 96px tall |
+| Prop   | Values     | Default | Description       |
+| ------ | ---------- | ------- | ----------------- |
+| `size` | `sm`, `lg` | `sm`    | 32px or 96px tall |
 
 ### `<arclight-wordmark>`
 
@@ -27,9 +26,9 @@ Standalone logo mark.
 <arclight-wordmark size="lg"></arclight-wordmark>
 ```
 
-| Prop | Values | Default | Description |
-|------|--------|---------|-------------|
-| `size` | `sm`, `md`, `lg`, `stacked` | `sm` | Font size variant |
+| Prop   | Values                      | Default | Description       |
+| ------ | --------------------------- | ------- | ----------------- |
+| `size` | `sm`, `md`, `lg`, `stacked` | `sm`    | Font size variant |
 
 ### `<arclight-logo-wordmark>`
 
@@ -40,10 +39,10 @@ Logo + wordmark lockup.
 <arclight-logo-wordmark layout="stacked"></arclight-logo-wordmark>
 ```
 
-| Prop | Values | Default | Description |
-|------|--------|---------|-------------|
-| `layout` | `inline`, `stacked` | `inline` | Horizontal or vertical layout |
-| `href` | URL string | `https://arclight.build` | Link target |
+| Prop     | Values              | Default                  | Description                   |
+| -------- | ------------------- | ------------------------ | ----------------------------- |
+| `layout` | `inline`, `stacked` | `inline`                 | Horizontal or vertical layout |
+| `href`   | URL string          | `https://arclight.build` | Link target                   |
 
 ### `<arclight-by>`
 
@@ -53,8 +52,8 @@ Logo + wordmark lockup.
 <arclight-by></arclight-by>
 ```
 
-| Prop | Values | Default | Description |
-|------|--------|---------|-------------|
+| Prop   | Values     | Default                  | Description |
+| ------ | ---------- | ------------------------ | ----------- |
 | `href` | URL string | `https://arclight.build` | Link target |
 
 ### `<arclight-powered-by>`
@@ -66,10 +65,10 @@ Logo + wordmark lockup.
 <arclight-powered-by size="md"></arclight-powered-by>
 ```
 
-| Prop | Values | Default | Description |
-|------|--------|---------|-------------|
-| `size` | `sm`, `md` | `md` | Font size variant |
-| `href` | URL string | `https://arclight.build` | Link target |
+| Prop   | Values     | Default                  | Description       |
+| ------ | ---------- | ------------------------ | ----------------- |
+| `size` | `sm`, `md` | `md`                     | Font size variant |
+| `href` | URL string | `https://arclight.build` | Link target       |
 
 ## Theming
 

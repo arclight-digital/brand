@@ -40,11 +40,13 @@ export class ArclightFavicon extends LitElement {
   }
 
   _inject() {
-    const svgStr = this.svg || buildFaviconSvg({
-      dark: this.dark,
-      bg: this.bg,
-      fg: this.fg,
-    });
+    const svgStr =
+      this.svg ||
+      buildFaviconSvg({
+        dark: this.dark,
+        bg: this.bg,
+        fg: this.fg,
+      });
 
     const href = `data:image/svg+xml,${encodeURIComponent(svgStr)}`;
 
@@ -64,4 +66,5 @@ export class ArclightFavicon extends LitElement {
   }
 }
 
-if (!customElements.get('arclight-favicon')) customElements.define('arclight-favicon', ArclightFavicon);
+if (!customElements.get('arclight-favicon'))
+  customElements.define('arclight-favicon', ArclightFavicon);

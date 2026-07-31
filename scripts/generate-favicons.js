@@ -24,7 +24,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // ---------- Parse CLI args ----------
 
 const args = process.argv.slice(2);
-function flag(name) { return args.includes(`--${name}`); }
+function flag(name) {
+  return args.includes(`--${name}`);
+}
 function opt(name) {
   const i = args.indexOf(`--${name}`);
   return i !== -1 && i + 1 < args.length ? args[i + 1] : '';
@@ -38,9 +40,9 @@ const outDir = resolve(opt('out') || resolve(__dirname, '..', 'favicons'));
 // ---------- Standard favicon sizes ----------
 
 const SIZES = [
-  { size: 16,  name: 'favicon-16x16.png' },
-  { size: 32,  name: 'favicon-32x32.png' },
-  { size: 48,  name: 'favicon-48x48.png' },
+  { size: 16, name: 'favicon-16x16.png' },
+  { size: 32, name: 'favicon-32x32.png' },
+  { size: 48, name: 'favicon-48x48.png' },
   { size: 180, name: 'apple-touch-icon.png' },
   { size: 192, name: 'android-chrome-192x192.png' },
   { size: 512, name: 'android-chrome-512x512.png' },

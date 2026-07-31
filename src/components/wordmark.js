@@ -72,9 +72,11 @@ export class ArclightWordmark extends LitElement {
       <span
         class="wordmark"
         style="font-size: ${s.fontSize}; font-weight: ${s.fontWeight}; letter-spacing: ${s.letterSpacing}; --_ls: ${s.letterSpacing};"
-      >ARCLIGHT</span>
+        >ARCLIGHT</span
+      >
     `;
   }
 }
 
-if (!customElements.get('arclight-wordmark')) customElements.define('arclight-wordmark', ArclightWordmark);
+if (!customElements.get('arclight-wordmark'))
+  customElements.define('arclight-wordmark', ArclightWordmark);

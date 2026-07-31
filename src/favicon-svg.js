@@ -95,7 +95,10 @@ export function buildFaviconSvg({ dark = false, bg = '', fg = '' } = {}) {
     svgStr = svgStr.replace(/--st:\s*#[0-9a-f]+/gi, `--st: ${fg}`);
   }
   if (dark) {
-    svgStr = svgStr.replace(/@media\s*\(prefers-color-scheme:\s*light\)\s*\{[^}]*\{[^}]*\}\s*\}/g, '');
+    svgStr = svgStr.replace(
+      /@media\s*\(prefers-color-scheme:\s*light\)\s*\{[^}]*\{[^}]*\}\s*\}/g,
+      '',
+    );
   }
 
   return svgStr;

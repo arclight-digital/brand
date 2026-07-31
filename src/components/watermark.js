@@ -44,17 +44,17 @@ export class ArclightWatermark extends LitElement {
         color: var(--text-primary, #e8e8ec);
       }
 
-      :host([position="center"]) {
+      :host([position='center']) {
         inset: 0;
       }
 
-      :host([position="bottom-right"]) {
+      :host([position='bottom-right']) {
         bottom: 0;
         right: 0;
         padding: var(--space-md);
       }
 
-      :host([mode="tiled"]) {
+      :host([mode='tiled']) {
         inset: 0;
         overflow: hidden;
       }
@@ -64,7 +64,7 @@ export class ArclightWatermark extends LitElement {
        * Can't be selected or deleted individually in DevTools.
        * Sits behind the DOM-rendered watermark as a safety net.
        */
-      :host(:not([mode="tiled"]))::after {
+      :host(:not([mode='tiled']))::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -76,7 +76,7 @@ export class ArclightWatermark extends LitElement {
         pointer-events: none;
       }
 
-      :host([mode="tiled"])::after {
+      :host([mode='tiled'])::after {
         content: '';
         position: absolute;
         inset: -100%;
@@ -115,13 +115,27 @@ export class ArclightWatermark extends LitElement {
       }
 
       @keyframes pulse-expand {
-        0%, 100% { transform: scale(1); opacity: 0.7; }
-        50% { transform: scale(1.15); opacity: 1; }
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.15);
+          opacity: 1;
+        }
       }
 
       @keyframes pulse-contract {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(0.92); opacity: 0.5; }
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.92);
+          opacity: 0.5;
+        }
       }
 
       :host([animated]) .pulse-out {
@@ -138,7 +152,9 @@ export class ArclightWatermark extends LitElement {
 
       @media (prefers-reduced-motion: reduce) {
         :host([animated]) .pulse-out,
-        :host([animated]) .pulse-in { animation: none; }
+        :host([animated]) .pulse-in {
+          animation: none;
+        }
       }
     `,
   ];
@@ -177,8 +193,12 @@ export class ArclightWatermark extends LitElement {
   _setupGuard() {
     // Tear down any existing observers before creating new ones
     // (prevents accumulation on re-insertion from the host guard)
-    if (this._observer) { this._observer.disconnect(); }
-    if (this._hostGuard) { this._hostGuard.disconnect(); }
+    if (this._observer) {
+      this._observer.disconnect();
+    }
+    if (this._hostGuard) {
+      this._hostGuard.disconnect();
+    }
 
     this._observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
@@ -239,13 +259,21 @@ export class ArclightWatermark extends LitElement {
     const cols = 12;
     return html`
       <div class="tiled-wrapper" style="opacity: ${this.opacity};">
-        ${Array.from({ length: rows }, (_, i) => html`
-          <div class="tiled-row">
-            ${Array.from({ length: cols }, () => html`
-              <div style="width: 240px; height: auto; flex-shrink: 0;">${logoWordmarkInline}</div>
-            `)}
-          </div>
-        `)}
+        ${Array.from(
+          { length: rows },
+          (_, i) => html`
+            <div class="tiled-row">
+              ${Array.from(
+                { length: cols },
+                () => html`
+                  <div style="width: 240px; height: auto; flex-shrink: 0;">
+                    ${logoWordmarkInline}
+                  </div>
+                `,
+              )}
+            </div>
+          `,
+        )}
       </div>
     `;
   }
@@ -260,10 +288,20 @@ export class ArclightWatermark extends LitElement {
     if (!circles) return;
 
     const children = [...circles.children];
-    if (children[1]) { children[1].classList.add('pulse-out'); children[1].style.animationDelay = '0s'; }
-    if (children[2]) { children[2].classList.add('pulse-in'); children[2].style.animationDelay = '-1s'; }
-    if (children[3]) { children[3].classList.add('pulse-out'); children[3].style.animationDelay = '-2s'; }
+    if (children[1]) {
+      children[1].classList.add('pulse-out');
+      children[1].style.animationDelay = '0s';
+    }
+    if (children[2]) {
+      children[2].classList.add('pulse-in');
+      children[2].style.animationDelay = '-1s';
+    }
+    if (children[3]) {
+      children[3].classList.add('pulse-out');
+      children[3].style.animationDelay = '-2s';
+    }
   }
 }
 
-if (!customElements.get('arclight-watermark')) customElements.define('arclight-watermark', ArclightWatermark);
+if (!customElements.get('arclight-watermark'))
+  customElements.define('arclight-watermark', ArclightWatermark);

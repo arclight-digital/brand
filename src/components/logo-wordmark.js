@@ -23,7 +23,8 @@ export class ArclightLogoWordmark extends LitElement {
         line-height: 0;
       }
 
-      .lockup, a.lockup {
+      .lockup,
+      a.lockup {
         display: inline-flex;
         align-items: center;
         white-space: nowrap;
@@ -37,16 +38,15 @@ export class ArclightLogoWordmark extends LitElement {
 
       a.lockup:hover {
         transform: translateY(-1px);
-        filter:
-          drop-shadow(0 0 8px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.3))
+        filter: drop-shadow(0 0 8px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.3))
           drop-shadow(0 0 20px rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.12));
       }
 
-      :host([layout="stacked"]) .lockup {
+      :host([layout='stacked']) .lockup {
         flex-direction: column;
       }
 
-      :host(:not([layout="stacked"])) arclight-wordmark {
+      :host(:not([layout='stacked'])) arclight-wordmark {
         margin-top: 0.15em;
       }
     `,
@@ -71,4 +71,5 @@ export class ArclightLogoWordmark extends LitElement {
   }
 }
 
-if (!customElements.get('arclight-logo-wordmark')) customElements.define('arclight-logo-wordmark', ArclightLogoWordmark);
+if (!customElements.get('arclight-logo-wordmark'))
+  customElements.define('arclight-logo-wordmark', ArclightLogoWordmark);
