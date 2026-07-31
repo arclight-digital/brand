@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      # src/assets/logo.js is generated from src/assets/svg/. It is committed
+      # because it ships in the tarball, which means it can silently drift from
+      # the SVGs it was built out of — an edited logo that nobody regenerated
+      # looks identical in the diff and wrong in the browser.
+      - name: Generated assets match source
+        run: |
+          pnpm generate
+          if ! git diff --quiet; then
+            echo '::error::src/assets/logo.js is out of date. Run `pnpm generate` and commit the result.'
+            git diff --stat
+            exit 1
+          fi

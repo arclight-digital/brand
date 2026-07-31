@@ -34,8 +34,15 @@
     "lit": "^3.3.0"
   },
   "scripts": {
-    "preview": "npx vite --open preview.html",
-    "favicons": "node scripts/generate-favicons.js --dark"
+    "generate": "node scripts/generate-assets.js",
+    "favicons": "node scripts/generate-favicons.js --dark",
+    "lint": "eslint 'src/**/*.js' 'scripts/**/*.js'",
+    "format": "prettier --write 'src/**/*.js' 'scripts/**/*.js' '*.{md,js,html}'",
+    "format:check": "prettier --check 'src/**/*.js' 'scripts/**/*.js' '*.{md,js,html}'",
+    "preview": "vite --open preview.html"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   },
   "publishConfig": {
     "access": "public"
@@ -43,8 +50,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/arclight-digital/arc-ui",
-    "directory": "packages/brand"
+    "url": "https://github.com/arclight-digital/brand"
+  },
+  "homepage": "https://github.com/arclight-digital/brand",
+  "bugs": {
+    "url": "https://github.com/arclight-digital/brand/issues"
   },
   "keywords": [
     "web-components",
@@ -52,7 +62,19 @@
     "brand",
     "arclight"
   ],
+  "packageManager": "pnpm@10.29.3",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
   "devDependencies": {
-    "sharp": "^0.34.5"
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "lit": "^3.3.0",
+    "prettier": "^3.3.0",
+    "sharp": "^0.34.5",
+    "vite": "^7.0.0"
   }
 }

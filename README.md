@@ -79,14 +79,26 @@ Hover effects use `--accent-primary-rgb` and `--accent-secondary-rgb` with hardc
 
 ## Updating logos
 
-1. Drop `.svg` files in `packages/brand/src/assets/svg/`
-2. Run `pnpm generate` (or `node scripts/generate-brand-assets.js`)
+1. Drop `.svg` files in `src/assets/svg/`
+2. Run `pnpm generate`
 3. The script strips XML headers and replaces brand colors with `currentColor`
+
+`src/assets/logo.js` is generated but committed — it ships in the tarball, so it can drift
+from the SVGs it was built from without the diff looking wrong. CI regenerates and fails on
+a difference; regenerate in the same commit as any SVG change.
+
+## Favicons
+
+```
+pnpm favicons
+```
+
+Rebuilds `favicons/` from `src/favicon-svg.js`. Accepts `--dark`, `--bg`, `--fg`, `--out`.
 
 ## Preview
 
 ```
-cd packages/brand && pnpm preview
+pnpm preview
 ```
 
 ## Install
