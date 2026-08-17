@@ -1,29 +1,42 @@
-import { LitElement, html, css, unsafeCSS } from 'lit';
-import { tokenStyles } from '../shared-styles.js';
-import { logoWordmarkInline, logoWordmarkStacked } from '../assets/logo.js';
+import { LitElement, css } from 'lit';
+import { resetStyles } from '../base-styles.js';
+import { markDataUri } from '../assets/watermark-uri.js';
+import { logoGeometry } from '../logo-geometry.js';
 
 const SIZES = { sm: 120, md: 240, lg: 400 };
 
 /**
- * Build a data URI from a Lit svg template result for use in CSS ::after.
+ * A decorative brand watermark behind page content.
+ *
+ * Drawn entirely by one pseudo-element. v1 also rendered the artwork into the
+ * DOM — in tiled mode, 240 inline copies of a 5.4 KB SVG, some 8,000 elements
+ * carrying 720 duplicate ids, three lines below an ::after that already tiled
+ * the same mark with one `background-repeat: repeat`. Both layers painted, so
+ * the watermark was drawn twice at double the requested opacity.
+ *
+ * The mark is a mask rather than a background image, which is what fixes its
+ * colour. A data-URI SVG loaded as a background is an independent document:
+ * `currentColor` inside it resolves against *its* initial colour, black — so the
+ * fallback layer was an invisible smudge on a dark page and a black double
+ * image on a light one. As a mask it is alpha only, and `background-color:
+ * currentColor` paints it in the host's real text colour.
+ *
+ * v1 also carried two MutationObserver "anti-tamper" guards that re-inserted the
+ * element and tried to rebuild deleted nodes. Both were dead — a removal fires
+ * disconnectedCallback synchronously, and disconnect() empties the observer's
+ * record queue before the callback could ever see it. They are not replaced:
+ * markup cannot be made undeletable from a document whose DOM the reader owns,
+ * and a decorative watermark is not the place to pretend otherwise.
+ *
+ * @tag arclight-watermark
+ * @attr {'logo'|'tiled'} mode - Default `logo`.
+ * @attr {'sm'|'md'|'lg'} size - Mark width: 120, 240 or 400px. Honoured in both modes.
+ * @attr {number} opacity - Default 0.04.
+ * @attr {boolean} animated - Slow opacity breath.
+ * @attr {'center'|'top-left'|'top-right'|'bottom-left'|'bottom-right'} position - Default `center`.
  */
-/** Works only for fully-static svg`` templates with no interpolated expressions. */
-function svgTemplateToDataUri(tmpl) {
-  const parts = tmpl.strings;
-  if (!parts || !parts.length) {
-    console.warn('[arclight-watermark] svgTemplateToDataUri: expected a Lit svg template result');
-    return '';
-  }
-  return `data:image/svg+xml,${encodeURIComponent(parts.join(''))}`;
-}
-
-const STACKED_URI = svgTemplateToDataUri(logoWordmarkStacked);
-const INLINE_URI = svgTemplateToDataUri(logoWordmarkInline);
-
-/** @tag arclight-watermark */
 export class ArclightWatermark extends LitElement {
   static properties = {
-    /** Watermark mode: "logo" (single logo-wordmark), "tiled" (repeating wordmark pattern). */
     mode: { type: String, reflect: true },
     size: { type: String, reflect: true },
     opacity: { type: Number, reflect: true },
@@ -32,26 +45,56 @@ export class ArclightWatermark extends LitElement {
   };
 
   static styles = [
-    tokenStyles,
+    resetStyles,
     css`
       :host {
         position: absolute;
         pointer-events: none;
         user-select: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         color: var(--text-primary, #e8e8ec);
+        --_wm-size: 240px;
+        --_wm-opacity: 0.04;
       }
 
-      :host([position='center']) {
+      /* Five positions, all implemented. v1 declared the prop with CSS for two
+         of them, so top-left left the host at its static position with no
+         offsets and simply landed wherever it happened to be. */
+      :host([position='center']),
+      :host(:not([position])) {
         inset: 0;
       }
 
+      /* A corner watermark has to carry its own box. The centered one inherits
+         one from inset: 0, but an absolutely positioned host with no children
+         — this element renders nothing — collapses to 0x0, and a pseudo-element
+         inset into nothing paints nothing. The aspect comes from the mark's own
+         viewBox, set in willUpdate. */
+      :host([position='top-left']),
+      :host([position='top-right']),
+      :host([position='bottom-left']),
       :host([position='bottom-right']) {
-        bottom: 0;
-        right: 0;
-        padding: var(--space-md);
+        width: var(--_wm-size);
+        aspect-ratio: var(--_wm-aspect, 1);
+      }
+
+      :host([position='top-left']) {
+        top: var(--space-md, 16px);
+        left: var(--space-md, 16px);
+      }
+
+      :host([position='top-right']) {
+        top: var(--space-md, 16px);
+        right: var(--space-md, 16px);
+      }
+
+      :host([position='bottom-left']) {
+        bottom: var(--space-md, 16px);
+        left: var(--space-md, 16px);
+      }
+
+      :host([position='bottom-right']) {
+        bottom: var(--space-md, 16px);
+        right: var(--space-md, 16px);
       }
 
       :host([mode='tiled']) {
@@ -59,101 +102,42 @@ export class ArclightWatermark extends LitElement {
         overflow: hidden;
       }
 
-      /*
-       * CSS-only fallback watermark via ::after pseudo-element.
-       * Can't be selected or deleted individually in DevTools.
-       * Sits behind the DOM-rendered watermark as a safety net.
-       */
-      :host(:not([mode='tiled']))::after {
+      :host::after {
         content: '';
         position: absolute;
         inset: 0;
-        background-image: ${unsafeCSS(`url("${STACKED_URI}")`)};
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: var(--_wm-size, 240px) auto;
-        opacity: var(--_wm-opacity, 0.04);
+        background-color: currentColor;
+        opacity: var(--_wm-opacity);
         pointer-events: none;
+        mask-image: var(--_wm-mask);
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: var(--_wm-size) auto;
+        -webkit-mask-image: var(--_wm-mask);
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        -webkit-mask-size: var(--_wm-size) auto;
       }
 
       :host([mode='tiled'])::after {
-        content: '';
-        position: absolute;
         inset: -100%;
-        background-image: ${unsafeCSS(`url("${INLINE_URI}")`)};
-        background-repeat: repeat;
-        background-size: 240px auto;
-        opacity: var(--_wm-opacity, 0.04);
-        pointer-events: none;
         transform: rotate(-30deg);
         transform-origin: center center;
+        mask-repeat: repeat;
+        -webkit-mask-repeat: repeat;
       }
 
-      .tiled-wrapper {
-        position: absolute;
-        inset: -100%;
-        display: flex;
-        flex-direction: column;
-        gap: 40px;
-        transform: rotate(-30deg);
-        transform-origin: center center;
+      :host([animated])::after {
+        animation: watermark-breathe 9s ease-in-out infinite;
       }
 
-      .tiled-row {
-        display: flex;
-        gap: 60px;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .tiled-row:nth-child(even) {
-        margin-left: 150px;
-      }
-
-      .tiled-row svg {
-        flex-shrink: 0;
-      }
-
-      @keyframes pulse-expand {
+      @keyframes watermark-breathe {
         0%,
         100% {
-          transform: scale(1);
-          opacity: 0.7;
+          opacity: var(--_wm-opacity);
         }
         50% {
-          transform: scale(1.15);
-          opacity: 1;
-        }
-      }
-
-      @keyframes pulse-contract {
-        0%,
-        100% {
-          transform: scale(1);
-          opacity: 1;
-        }
-        50% {
-          transform: scale(0.92);
-          opacity: 0.5;
-        }
-      }
-
-      :host([animated]) .pulse-out {
-        animation: pulse-expand 4s ease-in-out infinite;
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-
-      :host([animated]) .pulse-in {
-        animation: pulse-contract 4s ease-in-out infinite;
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        :host([animated]) .pulse-out,
-        :host([animated]) .pulse-in {
-          animation: none;
+          opacity: calc(var(--_wm-opacity) * 1.75);
         }
       }
     `,
@@ -166,142 +150,28 @@ export class ArclightWatermark extends LitElement {
     this.opacity = 0.04;
     this.animated = false;
     this.position = 'center';
-    this._observer = null;
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this._setupGuard();
+    // Decoration, and nothing an assistive technology should read out — least
+    // of all 240 times over in tiled mode.
+    this.setAttribute('aria-hidden', 'true');
   }
 
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    if (this._observer) {
-      this._observer.disconnect();
-      this._observer = null;
-    }
-    if (this._hostGuard) {
-      this._hostGuard.disconnect();
-      this._hostGuard = null;
-    }
-  }
+  /* Host properties are written here rather than from render(), which Lit
+     requires to be pure and which v1 mutated on every update. */
+  willUpdate() {
+    const mark = this.mode === 'tiled' ? 'logo-wordmark-inline' : 'logo-wordmark-stacked';
+    this.style.setProperty('--_wm-mask', `url("${markDataUri(mark)}")`);
+    this.style.setProperty('--_wm-size', `${SIZES[this.size] ?? SIZES.md}px`);
+    this.style.setProperty('--_wm-opacity', String(this.opacity));
 
-  /**
-   * MutationObserver that watches for shadow DOM children being removed
-   * (e.g. via DevTools "Delete element") and re-renders immediately.
-   */
-  _setupGuard() {
-    // Tear down any existing observers before creating new ones
-    // (prevents accumulation on re-insertion from the host guard)
-    if (this._observer) {
-      this._observer.disconnect();
-    }
-    if (this._hostGuard) {
-      this._hostGuard.disconnect();
-    }
-
-    this._observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.removedNodes.length > 0) {
-          // Something was deleted from shadow root — force re-render
-          this.requestUpdate();
-          break;
-        }
-      }
-    });
-
-    // Observe the shadow root for child removals
-    this._observer.observe(this.renderRoot, {
-      childList: true,
-      subtree: true,
-    });
-
-    // Also watch the host element itself — if someone removes the
-    // <arclight-watermark> from the light DOM, re-insert it.
-    const parent = this.parentElement;
-    if (parent) {
-      const hostGuard = new MutationObserver((mutations) => {
-        for (const m of mutations) {
-          for (const node of m.removedNodes) {
-            if (node === this) {
-              // Re-insert ourselves
-              parent.appendChild(this);
-              return;
-            }
-          }
-        }
-      });
-      hostGuard.observe(parent, { childList: true });
-
-      // Store so we can disconnect later
-      this._hostGuard = hostGuard;
-    }
+    const viewBox = logoGeometry[mark]?.viewBox;
+    if (viewBox) this.style.setProperty('--_wm-aspect', `${viewBox[2]} / ${viewBox[3]}`);
   }
 
   render() {
-    if (this.mode === 'tiled') {
-      return this._renderTiled();
-    }
-    const px = SIZES[this.size] || SIZES.md;
-    // Set CSS custom properties for the ::after fallback
-    this.style.setProperty('--_wm-size', `${px}px`);
-    this.style.setProperty('--_wm-opacity', String(this.opacity));
-    return html`
-      <div style="opacity: ${this.opacity}; width: ${px}px; height: auto;">
-        ${logoWordmarkStacked}
-      </div>
-    `;
-  }
-
-  _renderTiled() {
-    this.style.setProperty('--_wm-opacity', String(this.opacity));
-    const rows = 20;
-    const cols = 12;
-    return html`
-      <div class="tiled-wrapper" style="opacity: ${this.opacity};">
-        ${Array.from(
-          { length: rows },
-          (_, i) => html`
-            <div class="tiled-row">
-              ${Array.from(
-                { length: cols },
-                () => html`
-                  <div style="width: 240px; height: auto; flex-shrink: 0;">
-                    ${logoWordmarkInline}
-                  </div>
-                `,
-              )}
-            </div>
-          `,
-        )}
-      </div>
-    `;
-  }
-
-  updated() {
-    if (!this.animated || this.mode === 'tiled') return;
-
-    const svg = this.renderRoot.querySelector('svg');
-    if (!svg) return;
-
-    const circles = svg.querySelector('#Circles');
-    if (!circles) return;
-
-    const children = [...circles.children];
-    if (children[1]) {
-      children[1].classList.add('pulse-out');
-      children[1].style.animationDelay = '0s';
-    }
-    if (children[2]) {
-      children[2].classList.add('pulse-in');
-      children[2].style.animationDelay = '-1s';
-    }
-    if (children[3]) {
-      children[3].classList.add('pulse-out');
-      children[3].style.animationDelay = '-2s';
-    }
+    return null;
   }
 }
-
-if (!customElements.get('arclight-watermark'))
-  customElements.define('arclight-watermark', ArclightWatermark);

@@ -1,70 +1,61 @@
 import { LitElement } from 'lit';
-import { buildFaviconSvg } from '../favicon-svg.js';
+import { installFavicon, ensureFavicon } from '../install-favicon.js';
 
-const DEFAULT_SVG = buildFaviconSvg();
-
-/** @tag arclight-favicon */
+/**
+ * Installs the Arclight favicon, declaratively.
+ *
+ * Renders nothing — it is markup's handle on installFavicon(). v1's `dark`, `bg`
+ * and `fg` props are gone: the SVG they claimed to recolour declared --bg/--fg
+ * custom properties that none of its shapes ever read, so all three were inert
+ * and the advertised light-mode adaptation never once happened.
+ *
+ * @tag arclight-favicon
+ * @attr {string} svg - Custom SVG markup; omit for the brand tile.
+ */
 export class ArclightFavicon extends LitElement {
   static properties = {
-    /** When true, locks the favicon to dark-mode colors (disables automatic light-mode adaptation). */
-    dark: { type: Boolean, reflect: true },
-    /** Custom SVG string to use instead of the default Arclight logo. */
     svg: { type: String },
-    /** Background color override for the squircle. */
-    bg: { type: String },
-    /** Foreground/stroke color override. */
-    fg: { type: String },
   };
 
   constructor() {
     super();
-    this.dark = false;
     this.svg = '';
-    this.bg = '';
-    this.fg = '';
+    this._remove = null;
+  }
+
+  /* No shadow root: nothing renders, and a shadow-rooted element is still an
+     inline box that contributes a phantom gap to a flex container. */
+  createRenderRoot() {
+    return this;
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this._inject();
-  }
-
-  updated() {
-    this._inject();
+    this.hidden = true;
+    this._install();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    const link = document.head.querySelector('link[rel="icon"][data-arclight]');
-    if (link) link.remove();
+    /* Removes only the link this instance owns. v1 queried
+       `link[rel=icon][data-arclight]` globally, so a second instance could
+       delete the first's link — and any DOM move flashed the tab back to the
+       browser default on the way through. */
+    this._remove?.();
+    this._remove = null;
   }
 
-  _inject() {
-    const svgStr =
-      this.svg ||
-      buildFaviconSvg({
-        dark: this.dark,
-        bg: this.bg,
-        fg: this.fg,
-      });
+  updated(changed) {
+    if (changed.has('svg')) this._install();
+    else ensureFavicon();
+  }
 
-    const href = `data:image/svg+xml,${encodeURIComponent(svgStr)}`;
-
-    let link = document.head.querySelector('link[rel="icon"][data-arclight]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      link.setAttribute('data-arclight', '');
-      document.head.appendChild(link);
-    }
-    link.type = 'image/svg+xml';
-    link.href = href;
+  _install() {
+    this._remove?.();
+    this._remove = installFavicon(this.svg ? { svg: this.svg } : undefined);
   }
 
   render() {
     return null;
   }
 }
-
-if (!customElements.get('arclight-favicon'))
-  customElements.define('arclight-favicon', ArclightFavicon);

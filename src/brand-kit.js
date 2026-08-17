@@ -47,7 +47,12 @@ export const brandAssets = [
   },
 ];
 
+/* The key is `label`, not `display`: this face's job is small uppercase
+ * lettering on badges and eyebrows, and calling it the display face is what let
+ * it drift. The value is what the house actually sets — the role went Tektur,
+ * then Azeret Mono, and is now Tomorrow at 600. A brand-kit page renders these
+ * verbatim, so a stale entry here is published as fact. */
 export const brandFonts = {
-  display: { family: 'Azeret Mono', weight: '100 900', usage: 'Headings, labels, badges' },
+  label: { family: 'Tomorrow', weight: '600', usage: 'Labels, badges, eyebrows' },
   body: { family: 'Host Grotesk', weight: '100 900', usage: 'Body text, wordmark' },
 };

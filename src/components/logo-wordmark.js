@@ -1,14 +1,22 @@
 import { LitElement, html, css } from 'lit';
-import { tokenStyles } from '../shared-styles.js';
-import './logo.js';
-import './wordmark.js';
+import { resetStyles } from '../base-styles.js';
+import { surfaceStyles } from '../shared/badge-styles.js';
+import './logo.register.js';
+import './wordmark.register.js';
 
 const LAYOUTS = {
   inline: { logoSize: 'sm', wordmarkSize: 'sm', gap: '8px' },
-  stacked: { logoSize: 'lg', wordmarkSize: 'stacked', gap: '12px' },
+  stacked: { logoSize: 'lg', wordmarkSize: 'md', gap: '12px' },
 };
 
-/** @tag arclight-logo-wordmark */
+/**
+ * The mark and the wordmark, locked up.
+ *
+ * @tag arclight-logo-wordmark
+ * @attr {'inline'|'stacked'} layout - Default `inline`.
+ * @attr {string} href - Link target; empty renders a non-link span.
+ * @cssprop [--arclight-lockup-shift] - Optical nudge of the wordmark against the mark.
+ */
 export class ArclightLogoWordmark extends LitElement {
   static properties = {
     layout: { type: String, reflect: true },
@@ -16,38 +24,30 @@ export class ArclightLogoWordmark extends LitElement {
   };
 
   static styles = [
-    tokenStyles,
+    resetStyles,
+    surfaceStyles,
     css`
+      /* inline-flex, not inline-block. An inline-block host sits on the text
+         baseline and carries the descender gap below it, which is what
+         consumers were cancelling with a hand-tuned margin-top: -3px on the
+         element. The gap is the package's to remove, not theirs. */
       :host {
-        display: inline-block;
+        display: inline-flex;
         line-height: 0;
       }
 
-      .lockup,
-      a.lockup {
-        display: inline-flex;
-        align-items: center;
-        white-space: nowrap;
-        user-select: none;
-        text-decoration: none;
-        color: inherit;
-        transition:
-          transform 400ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
-          filter 400ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
-      }
-
-      a.lockup:hover {
-        transform: translateY(-1px);
-        filter: drop-shadow(0 0 8px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.3))
-          drop-shadow(0 0 20px rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.12));
-      }
-
-      :host([layout='stacked']) .lockup {
+      :host([layout='stacked']) .surface {
         flex-direction: column;
       }
 
+      /* The stacked lockup sets the wordmark a touch tighter than its own size
+         would; this is the one number size="stacked" used to encode. */
+      :host([layout='stacked']) arclight-wordmark {
+        --arclight-wordmark-tracking: 8px;
+      }
+
       :host(:not([layout='stacked'])) arclight-wordmark {
-        margin-top: 0.15em;
+        margin-top: var(--arclight-lockup-shift, 0.15em);
       }
     `,
   ];
@@ -60,16 +60,15 @@ export class ArclightLogoWordmark extends LitElement {
 
   render() {
     const s = LAYOUTS[this.layout] || LAYOUTS.inline;
+    /* The mark is decorative here: the wordmark beside it already says
+       ARCLIGHT, and two announcements of one lockup is one too many. */
     const content = html`
-      <arclight-logo size="${s.logoSize}"></arclight-logo>
+      <arclight-logo size="${s.logoSize}" decorative></arclight-logo>
       <arclight-wordmark size="${s.wordmarkSize}"></arclight-wordmark>
     `;
 
     return this.href
-      ? html`<a class="lockup" href="${this.href}" style="gap: ${s.gap};">${content}</a>`
-      : html`<span class="lockup" style="gap: ${s.gap};">${content}</span>`;
+      ? html`<a class="surface" href="${this.href}" style="gap: ${s.gap};">${content}</a>`
+      : html`<span class="surface" style="gap: ${s.gap};">${content}</span>`;
   }
 }
-
-if (!customElements.get('arclight-logo-wordmark'))
-  customElements.define('arclight-logo-wordmark', ArclightLogoWordmark);

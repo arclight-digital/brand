@@ -1,22 +1,41 @@
 import { LitElement, html, css } from 'lit';
-import { tokenStyles } from '../shared-styles.js';
+import { resetStyles } from '../base-styles.js';
+import { pulseStyles, applyPulseClasses } from '../shared/pulse.js';
+import { createVisibilityGate } from '../shared/visibility.js';
 import { logoSm, logoLg, logoSqSm, logoSqLg } from '../assets/logo.js';
 
-const SIZES = {
-  sm: { svg: logoSm, height: 28 },
-  lg: { svg: logoLg, height: 96 },
-  'sq-sm': { svg: logoSqSm, height: 28 },
-  'sq-lg': { svg: logoSqLg, height: 96 },
+/* Two drawings per shape, not four sizes: the small cut is redrawn for legibility
+ * at badge scale, the large one carries the full ring detail. `size` picks a
+ * height, `shape` picks the artwork family — v1 conflated the two into one enum
+ * (`sm | lg | sq-sm | sq-lg`), which is why there was no medium to grow into. */
+const ART = {
+  round: { sm: logoSm, lg: logoLg },
+  square: { sm: logoSqSm, lg: logoSqLg },
 };
 
-/** @tag arclight-logo */
+const HEIGHTS = { sm: '28px', md: '48px', lg: '96px' };
+
+/**
+ * The Arclight mark.
+ *
+ * @tag arclight-logo
+ * @attr {'sm'|'md'|'lg'} size - Rendered height: 28, 48 or 96px. Default `sm`.
+ * @attr {'round'|'square'} shape - Which drawing to use. Default `round`.
+ * @attr {boolean} animated - Breathe the rings. Off by default, and paused off screen.
+ * @attr {boolean} decorative - Hide from assistive tech, for use inside a labelled lockup.
+ * @cssprop [--logo-size] - Overrides the height `size` sets.
+ */
 export class ArclightLogo extends LitElement {
   static properties = {
     size: { type: String, reflect: true },
+    shape: { type: String, reflect: true },
+    animated: { type: Boolean, reflect: true },
+    decorative: { type: Boolean, reflect: true },
   };
 
   static styles = [
-    tokenStyles,
+    resetStyles,
+    pulseStyles,
     css`
       :host {
         display: inline-flex;
@@ -25,49 +44,24 @@ export class ArclightLogo extends LitElement {
         line-height: 0;
         overflow: visible;
         color: var(--text-primary, #e8e8ec);
+        --logo-size: 28px;
       }
 
-      @keyframes pulse-expand {
-        0%,
-        100% {
-          transform: scale(1);
-          opacity: 0.7;
-        }
-        50% {
-          transform: scale(1.15);
-          opacity: 1;
-        }
+      :host([size='md']) {
+        --logo-size: 48px;
       }
 
-      @keyframes pulse-contract {
-        0%,
-        100% {
-          transform: scale(1);
-          opacity: 1;
-        }
-        50% {
-          transform: scale(0.92);
-          opacity: 0.5;
-        }
+      :host([size='lg']) {
+        --logo-size: 96px;
       }
 
-      .pulse-out {
-        animation: pulse-expand 4s ease-in-out infinite;
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-
-      .pulse-in {
-        animation: pulse-contract 4s ease-in-out infinite;
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .pulse-out,
-        .pulse-in {
-          animation: none;
-        }
+      /* Sized in CSS, not by an inline style written from updated(). v1 set
+         svg.style.height directly, which no external rule could outrank — an
+         element nobody could resize. */
+      svg {
+        height: var(--logo-size);
+        width: auto;
+        overflow: visible;
       }
     `,
   ];
@@ -75,46 +69,52 @@ export class ArclightLogo extends LitElement {
   constructor() {
     super();
     this.size = 'sm';
+    this.shape = 'round';
+    this.animated = false;
+    this.decorative = false;
+    this._releaseGate = null;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._releaseGate?.();
+    this._releaseGate = null;
   }
 
   render() {
-    const s = SIZES[this.size] || SIZES.sm;
-    return html`${s.svg}`;
+    const art = ART[this.shape] ?? ART.round;
+    return html`${this.size === 'sm' ? art.sm : art.lg}`;
   }
 
   updated() {
-    const s = SIZES[this.size] || SIZES.sm;
     const svg = this.renderRoot.querySelector('svg');
     if (svg) {
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', 'Arclight');
-      svg.style.height = `${s.height}px`;
-      svg.style.width = 'auto';
-      svg.style.overflow = 'visible';
-
-      // Tag the pulsing rings — skip the first child (solid dot)
-      const circles = svg.querySelector('#Circles');
-      if (circles) {
-        const children = [...circles.children];
-        // 0: solid dot (stays still)
-        // 1: 7% opacity ring — expands out
-        // 2: large gradient — contracts in (counter-motion)
-        // 3: medium gradient — expands out
-        if (children[1]) {
-          children[1].classList.add('pulse-out');
-          children[1].style.animationDelay = '0s';
-        }
-        if (children[2]) {
-          children[2].classList.add('pulse-in');
-          children[2].style.animationDelay = '-1s';
-        }
-        if (children[3]) {
-          children[3].classList.add('pulse-out');
-          children[3].style.animationDelay = '-2s';
-        }
+      /* Decorative marks say nothing. Inside <arclight-logo-wordmark> the very
+         next element renders the word ARCLIGHT, so v1's unconditional
+         aria-label made a screen reader announce "by, Arclight, ARCLIGHT". */
+      if (this.decorative) {
+        svg.setAttribute('aria-hidden', 'true');
+        svg.removeAttribute('role');
+        svg.removeAttribute('aria-label');
+      } else {
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Arclight');
+        svg.removeAttribute('aria-hidden');
       }
+      applyPulseClasses(svg);
+    }
+
+    // Only observe while there is something to pause.
+    if (this.animated && !this._releaseGate) {
+      this._releaseGate = createVisibilityGate(this);
+    } else if (!this.animated && this._releaseGate) {
+      this._releaseGate();
+      this._releaseGate = null;
     }
   }
-}
 
-if (!customElements.get('arclight-logo')) customElements.define('arclight-logo', ArclightLogo);
+  /** Sized by `--logo-size`, so callers can measure without reading the SVG. */
+  static get heights() {
+    return { ...HEIGHTS };
+  }
+}

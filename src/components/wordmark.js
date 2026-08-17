@@ -1,57 +1,61 @@
 import { LitElement, html, css } from 'lit';
-import { tokenStyles } from '../shared-styles.js';
-import { hostGroteskSubsetBase64 } from '../assets/wordmark-font.js';
-import { base64ToBlobUrl } from '../assets/blob-url.js';
+import { resetStyles } from '../base-styles.js';
+import { injectWordmarkFont } from '../assets/wordmark-face.js';
 
-const SIZES = {
-  sm: { fontSize: '15px', fontWeight: '500', letterSpacing: '6px' },
-  md: { fontSize: '18px', fontWeight: '500', letterSpacing: '9px' },
-  lg: { fontSize: '24px', fontWeight: '500', letterSpacing: '12px' },
-  stacked: { fontSize: '18px', fontWeight: '500', letterSpacing: '8px' },
-};
-
-// @font-face must be in document scope — shadow DOM won't pick it up.
-// Register via the FontFace API (not an injected <style>) so the font
-// survives Astro view-transition swaps, which discard runtime-added <head>
-// elements but leave document.fonts intact.
-let fontInjected = false;
-function injectFont() {
-  if (fontInjected || typeof document === 'undefined') return;
-  fontInjected = true;
-  const url = base64ToBlobUrl(hostGroteskSubsetBase64);
-  const face = new FontFace('Host Grotesk Subset', `url(${url}) format('woff2')`, {
-    weight: '100 900',
-    display: 'block',
-  });
-  face
-    .load()
-    .then((f) => document.fonts.add(f))
-    .catch(() => {
-      fontInjected = false;
-    });
-}
-
-/** @tag arclight-wordmark */
+/**
+ * The ARCLIGHT wordmark, as live text.
+ *
+ * @tag arclight-wordmark
+ * @attr {'sm'|'md'|'lg'} size - Default `sm`.
+ * @cssprop [--arclight-wordmark-tracking] - Overrides the tracking `size` sets.
+ */
 export class ArclightWordmark extends LitElement {
   static properties = {
     size: { type: String, reflect: true },
   };
 
   static styles = [
-    tokenStyles,
+    resetStyles,
     css`
+      /* Sizes are CSS, not inline styles written from render(). v1's "stacked"
+         size lived here too — it was a layout wearing a size's clothes, and it
+         differed from "md" by 1px of tracking, which the lockup now sets through
+         --arclight-wordmark-tracking. */
       :host {
         display: inline-block;
         line-height: 1;
+        --_fs: 15px;
+        --_ls: 6px;
+      }
+
+      :host([size='md']) {
+        --_fs: 18px;
+        --_ls: 9px;
+      }
+
+      :host([size='lg']) {
+        --_fs: 24px;
+        --_ls: 12px;
       }
 
       .wordmark {
-        font-family: 'Host Grotesk Subset', system-ui, sans-serif;
+        font-family: var(
+          --arclight-wordmark-font,
+          'Host Grotesk',
+          'Arclight Wordmark',
+          system-ui,
+          sans-serif
+        );
+        font-size: var(--_fs);
+        font-weight: 500;
+        letter-spacing: var(--arclight-wordmark-tracking, var(--_ls));
         text-transform: uppercase;
         color: var(--text-primary, #e8e8ec);
         white-space: nowrap;
         user-select: none;
-        margin-right: calc(-1 * var(--_ls));
+        /* Tracking is applied after the last letter too; pull it back so the
+           mark ends at the R rather than a letter-space past it. */
+        margin-right: calc(-1 * var(--arclight-wordmark-tracking, var(--_ls)));
       }
     `,
   ];
@@ -63,20 +67,10 @@ export class ArclightWordmark extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    injectFont();
+    injectWordmarkFont();
   }
 
   render() {
-    const s = SIZES[this.size] || SIZES.sm;
-    return html`
-      <span
-        class="wordmark"
-        style="font-size: ${s.fontSize}; font-weight: ${s.fontWeight}; letter-spacing: ${s.letterSpacing}; --_ls: ${s.letterSpacing};"
-        >ARCLIGHT</span
-      >
-    `;
+    return html`<span class="wordmark">ARCLIGHT</span>`;
   }
 }
-
-if (!customElements.get('arclight-wordmark'))
-  customElements.define('arclight-wordmark', ArclightWordmark);
