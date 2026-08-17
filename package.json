@@ -1,6 +1,6 @@
 {
   "name": "@arclux/brand",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Arclight brand components — logo, wordmark, lockups, attribution badges, favicon and watermark, as self-contained Lit web components",
   "type": "module",
   "main": "src/index.js",
