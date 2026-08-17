@@ -35,6 +35,30 @@ export default [
     },
   },
   {
-    ignores: ['**/node_modules/**', 'src/assets/logo.js'],
+    files: ['test/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      // The suite runs in bare Node, which is the point: it is also the SSR gate.
+      globals: { ...globals.node, customElements: 'readonly' },
+    },
+    rules: {
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-undef': 'error',
+      'no-var': 'error',
+      'prefer-const': 'warn',
+    },
+  },
+  {
+    // Generated — kept honest by CI's drift check, not by lint.
+    ignores: [
+      '**/node_modules/**',
+      'src/assets/logo.js',
+      'src/assets/inline.js',
+      'src/assets/favicon-svg.js',
+      'src/assets/label-font.js',
+      'src/assets/wordmark-font.js',
+      'src/logo-geometry.js',
+    ],
   },
 ];

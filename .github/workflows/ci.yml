@@ -27,6 +27,12 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      # Runs in bare Node with no DOM, which is half of what it checks: a
+      # component that reaches for `document` at module scope fails to import
+      # here rather than in a consumer's server render.
+      - name: Test
+        run: pnpm test
+
       # src/assets/logo.js is generated from src/assets/svg/. It is committed
       # because it ships in the tarball, which means it can silently drift from
       # the SVGs it was built out of — an edited logo that nobody regenerated

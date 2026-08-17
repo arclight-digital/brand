@@ -1,44 +1,56 @@
 {
   "name": "@arclux/brand",
-  "version": "1.2.0",
-  "description": "Arclight brand components — logo, wordmark, powered-by badge",
+  "version": "2.0.0",
+  "description": "Arclight brand components — logo, wordmark, lockups, attribution badges, favicon and watermark, as self-contained Lit web components",
   "type": "module",
   "main": "src/index.js",
   "module": "src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./logo": "./src/components/logo.js",
-    "./wordmark": "./src/components/wordmark.js",
-    "./logo-wordmark": "./src/components/logo-wordmark.js",
-    "./by": "./src/components/by-arclight.js",
-    "./powered-by": "./src/components/powered-by.js",
-    "./brand-colors": "./src/components/brand-colors.js",
-    "./loading": "./src/components/loading.js",
-    "./favicon": "./src/components/favicon.js",
-    "./watermark": "./src/components/watermark.js",
+    "./register": "./src/register.js",
+    "./logo": "./src/components/logo.register.js",
+    "./wordmark": "./src/components/wordmark.register.js",
+    "./logo-wordmark": "./src/components/logo-wordmark.register.js",
+    "./by": "./src/components/by-arclight.register.js",
+    "./powered-by": "./src/components/powered-by.register.js",
+    "./loading": "./src/components/loading.register.js",
+    "./favicon": "./src/components/favicon.register.js",
+    "./watermark": "./src/components/watermark.register.js",
+    "./install-favicon": "./src/install-favicon.js",
     "./palette": "./src/brand-palette.js",
     "./brand-kit": "./src/brand-kit.js",
+    "./geometry": "./src/logo-geometry.js",
+    "./inline": "./src/assets/inline.js",
+    "./assets/favicon.svg": "./src/assets/favicon.svg",
     "./assets/logo-sm.svg": "./src/assets/svg/logo-sm.svg",
     "./assets/logo-lg.svg": "./src/assets/svg/logo-lg.svg",
     "./assets/logo-sq-sm.svg": "./src/assets/svg/logo-sq-sm.svg",
     "./assets/logo-sq-lg.svg": "./src/assets/svg/logo-sq-lg.svg",
     "./assets/wordmark.svg": "./src/assets/svg/wordmark.svg",
     "./assets/logo-wordmark-inline.svg": "./src/assets/svg/logo-wordmark-inline.svg",
-    "./assets/logo-wordmark-stacked.svg": "./src/assets/svg/logo-wordmark-stacked.svg"
+    "./assets/logo-wordmark-stacked.svg": "./src/assets/svg/logo-wordmark-stacked.svg",
+    "./favicons/*": "./favicons/*",
+    "./package.json": "./package.json"
   },
   "files": [
-    "src/"
+    "src/",
+    "favicons/"
   ],
-  "sideEffects": true,
+  "sideEffects": [
+    "./src/**/*.register.js",
+    "./src/register.js"
+  ],
   "peerDependencies": {
     "lit": "^3.3.0"
   },
   "scripts": {
     "generate": "node scripts/generate-assets.js",
-    "favicons": "node scripts/generate-favicons.js --dark",
-    "lint": "eslint 'src/**/*.js' 'scripts/**/*.js'",
-    "format": "prettier --write 'src/**/*.js' 'scripts/**/*.js' '*.{md,js,html}'",
-    "format:check": "prettier --check 'src/**/*.js' 'scripts/**/*.js' '*.{md,js,html}'",
+    "favicons": "node scripts/generate-favicons.js",
+    "embed-fonts": "node scripts/embed-font.js",
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint 'src/**/*.js' 'scripts/**/*.js' 'test/**/*.js'",
+    "format": "prettier --write 'src/**/*.js' 'scripts/**/*.js' 'test/**/*.js' '*.{md,js,html}'",
+    "format:check": "prettier --check 'src/**/*.js' 'scripts/**/*.js' 'test/**/*.js' '*.{md,js,html}'",
     "preview": "vite --open preview.html"
   },
   "engines": {
@@ -75,6 +87,7 @@
     "lit": "^3.3.0",
     "prettier": "^3.3.0",
     "sharp": "^0.34.5",
+    "subset-font": "^2.5.0",
     "vite": "^7.0.0"
   }
 }

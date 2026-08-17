@@ -33,11 +33,14 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      - name: Test
+        run: pnpm test
+
       - name: Generated assets match source
         run: |
           pnpm generate
           if ! git diff --quiet; then
-            echo '::error::src/assets/logo.js is out of date. Run `pnpm generate` and commit the result.'
+            echo '::error::Generated sources are out of date. Run `pnpm generate` and commit the result.'
             git diff --stat
             exit 1
           fi
@@ -58,8 +61,12 @@ jobs:
           TARBALL="$(pnpm pack | tail -n1)"
           node -e '
             const pkg = require("./package.json");
-            const targets = Object.values(pkg.exports)
-              .map((e) => (typeof e === "string" ? e : e.default))
+            const targets = Object.entries(pkg.exports)
+              // Wildcard subpaths name a directory, not a file; the explicit
+              // entries beside them are what this step can actually check.
+              .filter(([subpath]) => !subpath.includes("*"))
+              .map(([, e]) => (typeof e === "string" ? e : e.default))
+              .filter((p) => !p.includes("*"))
               .map((p) => p.replace(/^\.\//, ""));
             console.log(targets.join("\n"));
           ' > /tmp/targets.txt
