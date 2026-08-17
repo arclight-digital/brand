@@ -7,12 +7,15 @@ import { css } from 'lit';
  * copies of the same undocumented `margin-top: 0.15em`. They had begun to
  * diverge in the glow radii, which is how a house style stops being one.
  *
- * The hover effect is rebuilt rather than moved. v1 transitioned
- * `filter: drop-shadow() drop-shadow()` over 400ms across an inline SVG with two
- * radial gradients and webfont text — every frame of that is a main-thread
- * re-rasterisation of the whole lockup. Here the glow is a pseudo-element that
- * only ever changes `opacity`, and the lift only ever changes `transform`; both
- * are compositor properties, so hovering the footer badge no longer repaints it.
+ * The glow is a drop-shadow, and has to be. It was briefly a pseudo-element
+ * transitioning opacity — cheaper, because filter transitions re-rasterise the
+ * whole lockup on the main thread every frame — but a rectangle cannot glow like
+ * a mark does. drop-shadow follows the alpha of what it is given, so the light
+ * comes off the arc and the letterforms; a gradient box behind them just lights a
+ * box. On a stacked lockup that is most of the element, and it looked like one.
+ * The repaint is bounded by a hover on a small badge, which is a price worth
+ * paying for the brand reading correctly. The infinite animations were the real
+ * cost, and those are gone.
  *
  * `:focus-visible` is paired with `:hover` throughout. v1 had no keyboard
  * affordance at all beyond the UA outline, on an element whose entire job is
@@ -28,31 +31,15 @@ export const surfaceStyles = css`
     text-decoration: none;
     color: inherit;
     border-radius: 6px;
-    transition: transform 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
-  }
-
-  .surface::before {
-    content: '';
-    position: absolute;
-    inset: -6px -10px;
-    border-radius: 10px;
-    background: radial-gradient(
-      60% 120% at 50% 50%,
-      rgba(var(--accent-primary-rgb, 77, 126, 247), 0.28),
-      rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.1) 55%,
-      transparent 100%
-    );
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+    transition:
+      transform 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+      filter 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   a.surface:is(:hover, :focus-visible) {
     transform: translateY(-1px);
-  }
-
-  a.surface:is(:hover, :focus-visible)::before {
-    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(var(--accent-primary-rgb, 77, 126, 247), 0.3))
+      drop-shadow(0 0 20px rgba(var(--accent-secondary-rgb, 168, 85, 247), 0.12));
   }
 
   a.surface:focus-visible {
