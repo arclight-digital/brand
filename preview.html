@@ -4,19 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Arclight Brand Preview</title>
-    <link rel="stylesheet" href="../../shared/base.css" />
     <script type="module">
-      import './src/components/logo.js';
-      import './src/components/wordmark.js';
-      import './src/components/logo-wordmark.js';
-      import './src/components/by-arclight.js';
-      import './src/components/powered-by.js';
-      import './src/components/brand-colors.js';
-      import './src/components/loading.js';
-      import './src/components/favicon.js';
-      import './src/components/watermark.js';
+      // One import, because the register entry point is what a consumer who
+      // wants everything should reach for.
+      import './src/register.js';
+      import { applyBrandColors } from './src/brand-palette.js';
+
+      applyBrandColors();
     </script>
     <style>
+      /* Stands in for the consumer's design tokens — this file used to link
+         arc-ui's base.css two directories up, which has resolved to nothing
+         since the repo stood alone. The components read these with fallbacks and
+         declare none of them, so this block also checks that an outside value
+         reaches into their shadow roots. */
+      :root {
+        --surface-primary: #0e0e12;
+        --bg-deep: #0f0f1a;
+        --text-primary: #e8e8ec;
+        --text-ghost: #6b6b80;
+        --accent-primary-rgb: 77, 126, 247;
+        --accent-secondary-rgb: 168, 85, 247;
+        --space-md: 16px;
+      }
+
       body {
         font-family: system-ui, sans-serif;
         background: var(--surface-primary, #0e0e12);
@@ -64,12 +75,12 @@
         <arclight-logo size="lg"></arclight-logo>
       </div>
       <div class="row">
-        <span class="label">sq-sm</span>
-        <arclight-logo size="sq-sm"></arclight-logo>
+        <span class="label">sq sm</span>
+        <arclight-logo size="sm" shape="square"></arclight-logo>
       </div>
       <div class="row">
-        <span class="label">sq-lg</span>
-        <arclight-logo size="sq-lg"></arclight-logo>
+        <span class="label">sq lg</span>
+        <arclight-logo size="lg" shape="square"></arclight-logo>
       </div>
     </section>
 
@@ -122,7 +133,6 @@
 
     <section>
       <h2>Brand Colors</h2>
-      <arclight-brand-colors></arclight-brand-colors>
       <div class="row">
         <div
           style="width: 40px; height: 40px; border-radius: 8px; background: var(--arclight-primary)"
