@@ -41,7 +41,7 @@ export class ArclightWordmark extends LitElement {
       .wordmark {
         font-family: var(
           --arclight-wordmark-font,
-          'Host Grotesk',
+          'Isophase Sans',
           'Arclight Wordmark',
           system-ui,
           sans-serif

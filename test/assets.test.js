@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 test('embedded fonts are real WOFF2 and stay small', async () => {
   const faces = [
     ['../src/assets/label-font.js', 'tomorrowSubsetBase64'],
-    ['../src/assets/wordmark-font.js', 'hostGroteskSubsetBase64'],
+    ['../src/assets/wordmark-font.js', 'isophaseSansSubsetBase64'],
   ];
 
   for (const [path, exportName] of faces) {

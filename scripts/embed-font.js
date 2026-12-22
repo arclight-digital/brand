@@ -47,10 +47,10 @@ const FACES = [
     /* The variable cut, not the static one. The wordmark sets weight 500, which
      * only exists as an interpolated instance — subsetting from a static face
      * would render 400 and nobody would see it in a diff. */
-    source: 'fonts/hostgrotesk-latin.woff2',
+    source: 'fonts/IsophaseSans-VF.woff2',
     out: 'src/assets/wordmark-font.js',
-    exportName: 'hostGroteskSubsetBase64',
-    family: 'Host Grotesk',
+    exportName: 'isophaseSansSubsetBase64',
+    family: 'Isophase Sans',
     chars: 'ARCLIGHT ',
     summary: 'the wordmark face — the letters of ARCLIGHT and nothing else',
   },
