@@ -54,37 +54,28 @@ export const surfaceStyles = css`
 /**
  * The small uppercase label that sits beside the mark.
  *
- * The face is Tomorrow — the house label role, which arc-ui's token tree moved
- * to after Tektur and then Azeret Mono. Real 'Tomorrow' leads the stack so a
- * page already loading the house face draws from the full cut and the embedded
- * subset is never rasterised; 'Arclight Label' is the embedded fallback for a
- * page that loads nothing.
+ * The face is Isophase Mono — the house label role, companion to Isophase Sans.
+ * Real 'Isophase Mono' leads the stack so a page already loading the house face
+ * draws from the full cut and the embedded subset is never rasterised;
+ * 'Arclight Label' is the embedded fallback for a page that loads nothing.
  *
- * The rest of the stack is proportional on purpose. v1 fell back from a
- * monospace to `ui-monospace, monospace`, and arc-ui's own token comment names
- * the trap: falling back from a proportional face to a monospace changes the
- * width of every label on the page.
- *
- * Weight 600 is the house label weight, and it is spelled rather than inherited
- * because Tomorrow ships 400 and 600 only — v1's `font-weight: 500` had no cut
- * to land on and quietly rendered 400.
+ * The rest of the stack is monospace to match the 600-unit fixed pitch so a
+ * fallback preserves label width. Weight 600 is the house label weight.
  */
 export const labelStyles = css`
   .label {
     font-family: var(
       --arclight-label-font,
-      'Tomorrow',
+      'Isophase Mono',
       'Arclight Label',
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      sans-serif
+      ui-monospace,
+      monospace
     );
     font-weight: 600;
     text-transform: uppercase;
-    /* --label-spacing-inline in arc-ui's tree. Tomorrow is set tight, so small
-       caps need the tracking back; 1px was the Azeret-era value. */
-    letter-spacing: var(--label-spacing-inline, 0.75px);
+    /* --label-spacing-inline in arc-ui's tree; a monospace already spaces its
+       capitals, so tracking stays tight. */
+    letter-spacing: var(--label-spacing-inline, 0.5px);
     color: var(--text-ghost, #6b6b80);
     /* Optical, not metric: the cap-height of a small uppercase label sits above
        the optical centre of the mark beside it. Nudging the text down centres

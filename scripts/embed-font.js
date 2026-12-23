@@ -36,11 +36,15 @@ const LABEL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,-–—/&'";
 
 const FACES = [
   {
-    source: 'fonts/tomorrow-600-latin.ttf',
+    /* Instanced at wght=600 from the variable web font rather than subsetting
+       the hinted static TTF: keeps the exact SemiBold outlines without ~6 KB
+       of autohint tables, landing at ~3.2 KB instead of ~9 KB. */
+    source: 'fonts/IsophaseMono-VF.woff2',
     out: 'src/assets/label-font.js',
-    exportName: 'tomorrowSubsetBase64',
-    family: 'Tomorrow',
+    exportName: 'isophaseMonoSubsetBase64',
+    family: 'Isophase Mono',
     chars: LABEL_CHARS,
+    subsetOptions: { variationAxes: { wght: 600 } },
     summary: 'the label face — attribution badges and eyebrows',
   },
   {
@@ -75,7 +79,10 @@ for (const face of FACES) {
     continue;
   }
 
-  const subset = await subsetFont(source, face.chars, { targetFormat: 'woff2' });
+  const subset = await subsetFont(source, face.chars, {
+    targetFormat: 'woff2',
+    ...face.subsetOptions,
+  });
   const base64 = subset.toString('base64');
 
   const body = chunk(base64, 100)

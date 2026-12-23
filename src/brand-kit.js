@@ -49,10 +49,10 @@ export const brandAssets = [
 
 /* The key is `label`, not `display`: this face's job is small uppercase
  * lettering on badges and eyebrows, and calling it the display face is what let
- * it drift. The value is what the house actually sets — the role went Tektur,
- * then Azeret Mono, and is now Tomorrow at 600. A brand-kit page renders these
- * verbatim, so a stale entry here is published as fact. */
+ * it drift. The value is what the house actually sets — Isophase Mono at 600,
+ * paired with Isophase Sans. A brand-kit page renders these verbatim, so a
+ * stale entry here is published as fact. */
 export const brandFonts = {
-  label: { family: 'Tomorrow', weight: '600', usage: 'Labels, badges, eyebrows' },
+  label: { family: 'Isophase Mono', weight: '600', usage: 'Labels, badges, eyebrows' },
   body: { family: 'Isophase Sans', weight: '200 900', usage: 'Body text, wordmark' },
 };
