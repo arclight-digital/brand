@@ -54,5 +54,5 @@ export const brandAssets = [
  * verbatim, so a stale entry here is published as fact. */
 export const brandFonts = {
   label: { family: 'Tomorrow', weight: '600', usage: 'Labels, badges, eyebrows' },
-  body: { family: 'Isophase Sans', weight: '280 700', usage: 'Body text, wordmark' },
+  body: { family: 'Isophase Sans', weight: '200 900', usage: 'Body text, wordmark' },
 };
